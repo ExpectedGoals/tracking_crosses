@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tracking_crosses"
+version = "0.1.0"
+description = "How Auckland FC fill the penalty box from crossing positions, from SkillCorner broadcast tracking and event data."
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Timothy O'Brien" }]
+requires-python = ">=3.13"
+dependencies = [
+    "numpy>=2.0",
+    "pandas>=3.0",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.17"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+extend-exclude = ["scratch"]
