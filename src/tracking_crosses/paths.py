@@ -1,9 +1,10 @@
-"""Where the project keeps raw data and generated reports."""
+"""Where the project keeps raw data, built tables and generated reports."""
 
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 RAW_DIR = ROOT / "data" / "raw" / "skillcorner"
+PROCESSED_DIR = ROOT / "data" / "processed"
 REPORTS_DIR = ROOT / "reports"
 
 
