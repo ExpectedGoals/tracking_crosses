@@ -21,6 +21,7 @@ def possession(frames, start, end=None, team=1, **changes):
         "player_id": team * 10,
         "attacking_side": "left_to_right",
         "team_in_possession_phase_type": "finish",
+        "game_state": "drawing",
         "frame_start": frames[0],
         "frame_end": frames[1],
         "x_start": start[0],
@@ -87,6 +88,7 @@ def test_passes_inside_the_crossing_area_stay_in_one_opportunity():
             "team": "Team 1",
             "attacking_side": "left_to_right",
             "wing": "left",
+            "game_state": "drawing",
             "started": "received a pass",
             "ended": "played elsewhere",
             "start_frame": 10,
@@ -162,6 +164,18 @@ def test_a_blocked_cross_that_comes_back_starts_a_new_opportunity():
 
     assert found["started"].tolist() == ["received a pass", "other"]
     assert found["start_frame"].tolist() == [10, 25]
+
+
+def test_game_state_comes_from_the_start_of_the_opportunity():
+    found = find(
+        [
+            possession((10, 12), LEFT, game_state="losing"),
+            possession((20, 25), LEFT, player_id=11),
+            possession((30, 35), MIDFIELD, player_id=12),
+        ]
+    )
+
+    assert found["game_state"].tolist() == ["losing"]
 
 
 def test_a_loose_ball_a_teammate_picks_up_in_the_area_stays_in_one_opportunity():

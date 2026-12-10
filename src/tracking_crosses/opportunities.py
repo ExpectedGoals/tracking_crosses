@@ -184,7 +184,7 @@ def find_opportunities(match, frames, positions, events):
     :param positions: DataFrame. From load_tracking.
     :param events: DataFrame. From load_events.
     :return: DataFrame. One row per opportunity: opportunity_id, match_id, period, team_id, team,
-             attacking_side, wing, started, ended, start_frame, end_frame, seconds, arrival_frame (missing
+             attacking_side, wing, game_state (the attacking team's, when it starts), started, ended, start_frame, end_frame, seconds, arrival_frame (missing
              unless a pass into the box arrives), start_player_id, end_player_id.
     """
     frames = frames.set_index("frame")
@@ -215,6 +215,7 @@ def find_opportunities(match, frames, positions, events):
                     "team": possession.team_shortname,
                     "attacking_side": possession.attacking_side,
                     "wing": wing,
+                    "game_state": possession.game_state,
                     "started": "dribbled in" if dribbled else STARTS[possession.start_type],
                     "set_play": possession.team_in_possession_phase_type == "set_play",
                     "start_frame": frame,
@@ -254,6 +255,7 @@ def find_opportunities(match, frames, positions, events):
         "team",
         "attacking_side",
         "wing",
+        "game_state",
         "started",
         "ended",
         "start_frame",
