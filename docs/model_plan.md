@@ -8,7 +8,7 @@ described alongside the results.
 
 When the ball reaches a wide player near the opponent's box, his teammates have to decide whether to get into
 the box. The model estimates, for each teammate at that moment, the chance that he is in the box when the move
-ends. We then ask what raises or lowers that chance, and whether some teams and players get there more often
+ends. I then ask what raises or lowers that chance, and whether some teams and players get there more often
 than the model expects.
 
 ## What the model knows
