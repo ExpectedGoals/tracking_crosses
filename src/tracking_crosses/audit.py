@@ -38,7 +38,7 @@ def frame_coverage(match, frames):
         clock_steps = in_period["time_s"].diff().dropna()
         rows.append(
             {
-                "period": period.period,
+                "half": period.period,
                 "frames expected": expected,
                 "frames in file": len(in_period),
                 "frames with players": with_players,
@@ -76,7 +76,7 @@ def detection_tables(match, positions):
     position group, and positions of players missing from the roster are labeled 'not in roster'.
     :param match: Dictionary. From load_match.
     :param positions: DataFrame. From load_tracking.
-    :return: Dictionary. DataFrames 'by period', 'by team' and 'by position group' (with 'seen' as a
+    :return: Dictionary. DataFrames 'by half', 'by team' and 'by position group' (with 'players seen' as a
              fraction) and 'per frame' (the distribution of players tracked and players seen in each frame
              that has any), plus the float 'nobody seen', the fraction of those frames in which every
              position is extrapolated.
@@ -94,20 +94,22 @@ def detection_tables(match, positions):
         return (
             grouped["is_detected"]
             .agg(["mean", "size"])
-            .rename(columns={"mean": "seen", "size": "positions"})
+            .rename(columns={"mean": "players seen", "size": "total player positions"})
             .reset_index()
         )
 
-    per_frame = df.groupby("frame").agg(tracked=("player_id", "size"), seen=("is_detected", "sum"))
+    per_frame = df.groupby("frame").agg(
+        **{"players tracked": ("player_id", "size"), "players seen": ("is_detected", "sum")}
+    )
     quantiles = per_frame.quantile([0.1, 0.5, 0.9]).T
     quantiles.columns = ["10th pct", "median", "90th pct"]
 
     return {
-        "by period": share_seen(df.groupby("period")),
+        "by half": share_seen(df.groupby("period")).rename(columns={"period": "half"}),
         "by team": share_seen(df.groupby("team")),
         "by position group": share_seen(df.groupby("position_group")),
         "per frame": quantiles.reset_index(names="players per frame"),
-        "nobody seen": (per_frame["seen"] == 0).mean(),
+        "nobody seen": (per_frame["players seen"] == 0).mean(),
     }
 
 
@@ -123,7 +125,7 @@ def ball_coverage(frames):
         has_ball = group["ball_x"].notna()
         rows.append(
             {
-                "period": period,
+                "half": period,
                 "frames": len(group),
                 "with ball position": has_ball.mean(),
                 "ball seen": group["ball_detected"].fillna(False).astype(bool).mean(),
@@ -150,7 +152,7 @@ def coordinate_check(match, positions):
                 "pitch half-size (m)": half,
                 "min": values.min(),
                 "max": values.max(),
-                "positions": len(values),
+                "total positions": len(values),
                 f"beyond pitch + {OFF_PITCH_MARGIN:g} m": int((values.abs() > half + OFF_PITCH_MARGIN).sum()),
             }
         )
@@ -192,7 +194,7 @@ def direction_of_play(match, positions):
         stated = stated_attack(match, team_id, period)
         rows.append(
             {
-                "period": period,
+                "half": period,
                 "team": match["home_team"]["name"] if team_id == home_id else match["away_team"]["name"],
                 "keeper median x": median_x,
                 "inferred attack": inferred,
@@ -404,12 +406,12 @@ def build_report(match_id):
         "## Roster",
         f"Tracked player ids missing from the roster: {unknown_ids if unknown_ids else 'none'}.",
         "## Seen versus extrapolated positions",
-        "### By period",
-        markdown_table(detection["by period"], percent_columns=["seen"]),
+        "### By half",
+        markdown_table(detection["by half"], percent_columns=["players seen"]),
         "### By team",
-        markdown_table(detection["by team"], percent_columns=["seen"]),
+        markdown_table(detection["by team"], percent_columns=["players seen"]),
         "### By position group",
-        markdown_table(detection["by position group"], percent_columns=["seen"]),
+        markdown_table(detection["by position group"], percent_columns=["players seen"]),
         "### Players per frame (frames with any tracking)",
         markdown_table(detection["per frame"]),
         (
@@ -421,14 +423,27 @@ def build_report(match_id):
         "## Coordinates",
         markdown_table(coordinate_check(match, positions)),
         "## Direction of play",
+        "Keeper median x is indicative of direction of play",
         markdown_table(direction_of_play(match, positions)),
-        "## Events against the tracking",
+        "## Event data against the tracking data",
+        (
+            "Each possession in the event file is checked against the match file to make sure the attacking "
+            "direction matches and the player is on the attacking team."
+        ),
         markdown_table(event_conflicts(match, events)),
+        (
+            "For the first and last touch of each possession, is the player in the tracking data at that frame and "
+            "seen by the camera? How far apart do the event data and tracking data place him?"
+        ),
         markdown_table(
             event_locations(positions, events),
             percent_columns=["tracked", "seen", f"within {EVENT_MATCH_DISTANCE:g} m"],
         ),
         "## Raw frame-to-frame speeds",
+        (
+            "Speeds between consecutive frames, without smoothing, grouped by whether the player was on camera in "
+            "both frames. Anything over 12 m/s is almost certainly an error."
+        ),
         markdown_table(speed_summary(frame_to_frame_speeds(positions))),
     ]
     return "\n\n".join(parts) + "\n"

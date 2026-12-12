@@ -103,7 +103,7 @@ def test_direction_of_play_reads_keeper_side():
     result = direction_of_play(match, positions)
 
     assert result["agree"].all()
-    home_period_1 = result[(result["period"] == 1) & (result["team"] == "Home")].iloc[0]
+    home_period_1 = result[(result["half"] == 1) & (result["team"] == "Home")].iloc[0]
     assert home_period_1["inferred attack"] == "right_to_left"
 
 
