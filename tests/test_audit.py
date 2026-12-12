@@ -243,7 +243,7 @@ def test_summary_rows():
 
     assert quality == {
         "match": "Home v Away",
-        "id": "99",
+        "match id": "99",
         "time tracked": 0.5,
         "positions seen": 0.5,
         "nobody seen": 0.5,
@@ -251,7 +251,7 @@ def test_summary_rows():
         "player on ball seen": 0.5,
     }
     assert consistency == {
-        "id": "99",
+        "match id": "99",
         "frames missing": 1,
         "tracked frames without 22 players": 1,
         "ids not in roster": 1,

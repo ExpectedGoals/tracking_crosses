@@ -464,7 +464,7 @@ def quality_row(match, frames, positions, events):
     return {
         "match": f"{match['home_team']['name']} v {match['away_team']['name']}",
         # a string, so the table doesn't put a thousands separator in it
-        "id": str(match["match_id"]),
+        "match id": str(match["match_id"]),
         "time tracked": coverage["frames with players"].sum() / coverage["frames expected"].sum(),
         "positions seen": positions["is_detected"].mean(),
         "nobody seen": detection_tables(match, positions)["nobody seen"],
@@ -487,7 +487,7 @@ def consistency_row(match, frames, positions, events):
     within = event_locations(positions, events)[f"within {EVENT_MATCH_DISTANCE:g} m"]
     wrong_count = (frames["n_players"] > 0) & (frames["n_players"] != PLAYERS_ON_PITCH)
     return {
-        "id": str(match["match_id"]),
+        "match id": str(match["match_id"]),
         "frames missing": int((coverage["frames expected"] - coverage["frames in file"]).sum()),
         f"tracked frames without {PLAYERS_ON_PITCH} players": int(wrong_count.sum()),
         "ids not in roster": len(ids_not_in_roster(match, positions)),
@@ -514,7 +514,7 @@ def build_summary(match_ids):
 
     quality = pd.DataFrame(quality_rows)
     consistency = pd.DataFrame(consistency_rows)
-    measures = [column for column in quality.columns if column not in ("match", "id")]
+    measures = [column for column in quality.columns if column not in ("match", "match id")]
     spread = quality[measures].agg(["min", "median", "max"]).T.reset_index(names="measure")
     within_columns = [column for column in consistency.columns if "within" in column]
 
