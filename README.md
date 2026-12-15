@@ -154,6 +154,8 @@ can be used to confirm what we perceive to be true about defending.
   standard of good play.
 - **Team and player can't be separated.** With settled lineups, Auckland's left back is F. De Vries in every
   match, so a player's number partly reflects his team's tactics and his role in them.
+- **Player identities are not perfect.** SkillCorner says about 97% of the player identities in the data are
+  accurate, so some observations may be credited to the wrong player.
 - **The player test treats every observation as independent.** If a player's matches differ (opponent,
   tactics), his results vary more than the test allows for, and the evidence that players differ (p = 0.073)
   is weaker still.
