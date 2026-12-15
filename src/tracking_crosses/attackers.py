@@ -49,8 +49,9 @@ def track_attackers(match, positions, events, opportunities):
     :param opportunities: DataFrame. From find_opportunities, for this match.
     :return: DataFrame. One row per attacker per frame: opportunity_id, frame, seconds, is_start, is_end,
              is_arrival, player_id, role, position_group, depth (meters from the goal line), lateral (meters
-             from the line between the goals, positive on the ball's side), zone, on_ball (whether he has the
-             ball or touched it last), seen (on camera rather than extrapolated).
+             from an imaginary line drawn between the middle of the two goals, positive on the ball's side),
+             zone, on_ball (whether he has the ball or touched it last), seen (on camera rather than
+             extrapolated).
     """
     outfield = match["players"].loc[
         match["players"]["role"] != "GK", ["player_id", "team_id", "role", "position_group"]

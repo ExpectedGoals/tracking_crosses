@@ -51,7 +51,7 @@ def positions(rows, period=1):
     )
 
 
-# frame 100 is the start; locations for a team attacking toward positive x with the ball on the left (positive y)
+# frame 100 is the start; locations for a team attacking toward positive x, ball on the left (positive y)
 START = [
     (100, 1, 30.0, 28.0, True),  # the left-back has the ball
     (100, 2, 25.0, 2.0, True),  # center forward: 25 m from the goal line, 2 m to the ball's side
@@ -73,7 +73,7 @@ def test_one_example_per_attacker_without_the_ball():
     assert table["player_id"].tolist() == [2]
 
 
-def test_the_strikers_inputs():
+def test_the_strikers_features():
     row = model_examples(MATCH, positions(START + BEFORE + END), opportunity()).iloc[0]
 
     assert row["position_group"] == "Center Forward"

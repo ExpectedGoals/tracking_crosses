@@ -1,8 +1,8 @@
 """Builds the model's examples: one row per attacker without the ball when a crossing opportunity starts, with
 what is known at that moment and whether he is in the box when the opportunity ends.
 
-Locations follow zones.py: depth is meters from the goal line being attacked, and lateral is meters from the
-line between the goals, positive on the ball's side.
+Locations follow zones.py: depth is meters from the goal line being attacked, and lateral is meters from
+an imaginary line drawn between the middle of the two goals, positive on the ball's side.
 """
 
 import numpy as np
@@ -17,8 +17,8 @@ VELOCITY_FRAMES = 5  # movement is measured over the half-second before the star
 
 def oriented(positions, opportunities, frame_column):
     """
-    Every tracked player at one frame of each opportunity, pivoted so the attacking team attacks toward positive x
-    and positive lateral is the ball's side.
+    Every tracked player at one frame of each opportunity, pivoted so the attacking team attacks toward
+    positive x and positive lateral is the ball's side.
     :param positions: DataFrame. From load_tracking.
     :param opportunities: DataFrame. With opportunity_id, attacking_side, wing, period and frame_column.
     :param frame_column: String. The opportunities' column holding the frame to look at.
@@ -39,17 +39,17 @@ def oriented(positions, opportunities, frame_column):
 
 def model_examples(match, positions, opportunities):
     """
-    One row per attacker, other than the goalkeeper and the player on the ball, who is within MAX_START_DEPTH of
-    the goal line when an opportunity starts. Every input is measured at the start or before it. Speeds are
-    missing when he has no position VELOCITY_FRAMES earlier in the same period, and the target is missing when
-    the end frame has no tracking.
+    One row per attacker, other than the goalkeeper and the player on the ball, who is within MAX_START_DEPTH
+    of the goal line when an opportunity starts. Every feature is measured at the start or before it. Speeds
+    are missing when he has no position VELOCITY_FRAMES earlier in the same period, and the target is missing
+    when the end frame has no tracking.
     :param match: Dictionary. From load_match.
     :param positions: DataFrame. From load_tracking.
     :param opportunities: DataFrame. From find_opportunities, for this match.
     :return: DataFrame: opportunity_id, match_id, team, player_id, position_group, seen, depth, lateral,
              speed_toward_goal, speed_toward_ball_side (m/s), nearest_defender (m, any opponent),
-             defenders_goal_side (outfield opponents nearer the center of the goal than him), game_state, started,
-             carrier_depth, carrier_lateral, carrier_nearest_defender (m), in_box_at_end.
+             defenders_goal_side (outfield opponents nearer the center of the goal than him), game_state,
+             started, carrier_depth, carrier_lateral, carrier_nearest_defender (m), in_box_at_end.
     """
     half_length = match["pitch_length"] / 2
     players = match["players"].set_index("player_id")

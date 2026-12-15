@@ -184,8 +184,9 @@ def find_opportunities(match, frames, positions, events):
     :param positions: DataFrame. From load_tracking.
     :param events: DataFrame. From load_events.
     :return: DataFrame. One row per opportunity: opportunity_id, match_id, period, team_id, team,
-             attacking_side, wing, game_state (the attacking team's, when it starts), started, ended, start_frame, end_frame, seconds, arrival_frame (missing
-             unless a pass into the box arrives), start_player_id, end_player_id.
+             attacking_side, wing, game_state (the attacking team's, when it starts), started, ended,
+             start_frame, end_frame, seconds, arrival_frame (missing unless a pass into the box arrives),
+             start_player_id, end_player_id.
     """
     frames = frames.set_index("frame")
     tracks = {player_id: track.set_index("frame") for player_id, track in positions.groupby("player_id")}

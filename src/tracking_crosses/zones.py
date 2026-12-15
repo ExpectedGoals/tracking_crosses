@@ -2,14 +2,15 @@
 in and around the penalty box that attackers fill.
 
 Locations are in meters. Depth is the distance from the goal line being attacked. Lateral is the distance
-from the line between the two goals; for the ten zones it is positive on the ball's side of the pitch.
+from an imaginary line drawn between the middle of the two goals; for the ten zones it is positive on the
+ball's side of the pitch.
 """
 
 import numpy as np
 
 YARD = 0.9144  # meters
 
-# distances from the middle of the goal
+# distances from an imaginary line drawn between the middle of the two goals
 POST = 4 * YARD
 SIX_YARD_BOX_EDGE = 10 * YARD
 PENALTY_BOX_EDGE = 22 * YARD
@@ -37,7 +38,8 @@ ELSEWHERE = "Elsewhere"
 
 def attack_sign(attacking_side):
     """
-    What to multiply tracking coordinates by so that a team attacks toward positive x, as event coordinates do.
+    What to multiply tracking coordinates by so that a team attacks toward positive x, as event coordinates
+    do.
     :param attacking_side: String. 'left_to_right' or 'right_to_left'.
     :return: Integer. 1 or -1.
     """
@@ -61,7 +63,8 @@ def box_zone(depth, lateral):
     """
     Which of the ten zones each location is in.
     :param depth: Array of floats. Meters from the goal line.
-    :param lateral: Array of floats. Meters from the middle of the goal, positive on the ball's side.
+    :param lateral: Array of floats. Meters from an imaginary line drawn between the middle of the two goals,
+                    positive on the ball's side.
     :return: Array of strings from ZONES, or ELSEWHERE.
     """
     depth = np.asarray(depth, dtype=float)
